@@ -29,6 +29,7 @@ variable "tags" {
 }
 
 resource "aws_security_group" "lambda" {
+  #checkov:skip=CKV2_AWS_5:The group is passed through the module output to Lambda VPC configurations.
   count       = var.config.security_group_ids == null ? 1 : 0
   name_prefix = "${var.name}-lambda-egress-"
   description = "Outbound HTTPS for Lambda functions"
