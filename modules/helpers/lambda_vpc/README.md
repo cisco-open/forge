@@ -1,3 +1,14 @@
+# Lambda VPC configuration
+
+The helper validates the supplied subnet and security group IDs against the
+configured VPC. It can create an outbound HTTPS security group when callers
+omit the security group IDs.
+
+The Lambda modules include `eni_policy.json` in their execution roles so the
+Lambda service retains permission to clean up network interfaces after
+detachment. Calls from the function execution environment are excluded by the
+`lambda:SourceFunctionArn` condition.
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
@@ -21,6 +32,8 @@ No modules.
 | Name | Type |
 | ---- | ---- |
 | [aws_security_group.lambda](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/security_group) | resource |
+| [aws_security_groups.configured](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/security_groups) | data source |
+| [aws_subnets.configured](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/subnets) | data source |
 
 ## Inputs
 

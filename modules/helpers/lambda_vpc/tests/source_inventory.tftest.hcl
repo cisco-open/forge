@@ -8,6 +8,8 @@ run "lambda_vpc_source_inventory" {
   variables {
     module_path = "."
     expected_literals = [
+      "data \"aws_subnets\" \"configured\"",
+      "data \"aws_security_groups\" \"configured\"",
       "resource \"aws_security_group\" \"lambda\"",
       "create_before_destroy = true",
       "source  = \"hashicorp/aws\"",

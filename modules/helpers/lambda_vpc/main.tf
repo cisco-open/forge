@@ -8,6 +8,11 @@ variable "config" {
   nullable = false
 
   validation {
+    condition     = can(regex("^vpc-([0-9a-f]{8}|[0-9a-f]{17})$", var.config.vpc_id))
+    error_message = "Lambda VPC configuration requires a concrete VPC ID."
+  }
+
+  validation {
     condition     = length(var.config.subnet_ids) >= 1 && length(var.config.subnet_ids) <= 16
     error_message = "Lambda VPC configuration requires between one and sixteen subnets."
   }
@@ -26,6 +31,46 @@ variable "name" {
 variable "tags" {
   description = "Tags for the generated Lambda security group."
   type        = map(string)
+}
+
+data "aws_subnets" "configured" {
+  filter {
+    name   = "vpc-id"
+    values = [var.config.vpc_id]
+  }
+
+  filter {
+    name   = "subnet-id"
+    values = var.config.subnet_ids
+  }
+
+  lifecycle {
+    postcondition {
+      condition     = toset(self.ids) == var.config.subnet_ids
+      error_message = "All configured Lambda subnets must belong to vpc_id."
+    }
+  }
+}
+
+data "aws_security_groups" "configured" {
+  count = var.config.security_group_ids == null ? 0 : 1
+
+  filter {
+    name   = "vpc-id"
+    values = [var.config.vpc_id]
+  }
+
+  filter {
+    name   = "group-id"
+    values = var.config.security_group_ids
+  }
+
+  lifecycle {
+    postcondition {
+      condition     = toset(self.ids) == toset(var.config.security_group_ids)
+      error_message = "All configured Lambda security groups must belong to vpc_id."
+    }
+  }
 }
 
 resource "aws_security_group" "lambda" {
@@ -47,6 +92,13 @@ resource "aws_security_group" "lambda" {
   lifecycle {
     create_before_destroy = true
   }
+
+  timeouts {
+    # Lambda can take up to 20 minutes to release Hyperplane network interfaces.
+    delete = "30m"
+  }
+
+  depends_on = [data.aws_subnets.configured]
 }
 
 output "configuration" {
@@ -55,4 +107,6 @@ output "configuration" {
     subnet_ids         = var.config.subnet_ids
     security_group_ids = var.config.security_group_ids == null ? aws_security_group.lambda[*].id : var.config.security_group_ids
   }
+
+  depends_on = [data.aws_subnets.configured, data.aws_security_groups.configured]
 }

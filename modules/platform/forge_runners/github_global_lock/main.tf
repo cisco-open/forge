@@ -85,7 +85,6 @@ module "clean_global_lock_lambda" {
 
   vpc_subnet_ids         = var.lambda_vpc_config == null ? null : var.lambda_vpc_config.subnet_ids
   vpc_security_group_ids = var.lambda_vpc_config == null ? null : var.lambda_vpc_config.security_group_ids
-  attach_network_policy  = var.lambda_vpc_config != null
 
   function_name = "${var.prefix}-clean-global-lock"
   handler       = "github_clean_global_lock.lambda_handler"
@@ -128,6 +127,8 @@ module "clean_global_lock_lambda" {
 }
 
 data "aws_iam_policy_document" "clean_global_lock_lambda" {
+  source_policy_documents = [file("${path.module}/../../../helpers/lambda_vpc/eni_policy.json")]
+
   statement {
     effect = "Allow"
 

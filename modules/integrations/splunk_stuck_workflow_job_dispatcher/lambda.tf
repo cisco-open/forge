@@ -81,7 +81,6 @@ module "worker" {
 
   vpc_subnet_ids         = local.lambda_vpc == null ? null : local.lambda_vpc.subnet_ids
   vpc_security_group_ids = local.lambda_vpc == null ? null : local.lambda_vpc.security_group_ids
-  attach_network_policy  = var.lambda_vpc_config != null
 
   function_name = "${var.name_prefix}-worker"
   handler       = "worker.lambda_handler"
@@ -134,6 +133,8 @@ data "aws_region" "current" {}
 data "aws_caller_identity" "current" {}
 
 data "aws_iam_policy_document" "worker" {
+  source_policy_documents = [file("${path.module}/../../helpers/lambda_vpc/eni_policy.json")]
+
   statement {
     sid    = "ReadDedupeStream"
     effect = "Allow"

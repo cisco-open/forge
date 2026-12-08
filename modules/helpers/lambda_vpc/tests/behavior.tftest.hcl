@@ -1,4 +1,16 @@
 mock_provider "aws" {
+  mock_data "aws_subnets" {
+    defaults = {
+      ids = ["subnet-00000000000000001"]
+    }
+  }
+
+  mock_data "aws_security_groups" {
+    defaults = {
+      ids = ["sg-00000000000000002"]
+    }
+  }
+
   mock_resource "aws_security_group" {
     defaults = {
       id = "sg-00000000000000001"
@@ -18,6 +30,13 @@ run "creates_https_egress_group" {
     config = {
       vpc_id     = "vpc-00000000000000001"
       subnet_ids = ["subnet-00000000000000001", "subnet-00000000000000002"]
+    }
+  }
+
+  override_data {
+    target = data.aws_subnets.configured
+    values = {
+      ids = ["subnet-00000000000000001", "subnet-00000000000000002"]
     }
   }
 
@@ -97,4 +116,46 @@ run "rejects_empty_security_groups" {
   }
 
   expect_failures = [var.config]
+}
+
+run "rejects_a_subnet_outside_the_configured_vpc" {
+  command = plan
+
+  variables {
+    config = {
+      vpc_id             = "vpc-00000000000000001"
+      subnet_ids         = ["subnet-00000000000000001", "subnet-00000000000000003"]
+      security_group_ids = ["sg-00000000000000002"]
+    }
+  }
+
+  expect_failures = [data.aws_subnets.configured]
+}
+
+run "rejects_a_wildcard_vpc_id" {
+  command = plan
+
+  variables {
+    config = {
+      vpc_id             = "vpc-*"
+      subnet_ids         = ["subnet-00000000000000001"]
+      security_group_ids = ["sg-00000000000000002"]
+    }
+  }
+
+  expect_failures = [var.config]
+}
+
+run "rejects_a_security_group_outside_the_configured_vpc" {
+  command = plan
+
+  variables {
+    config = {
+      vpc_id             = "vpc-00000000000000001"
+      subnet_ids         = ["subnet-00000000000000001"]
+      security_group_ids = ["sg-00000000000000002", "sg-00000000000000003"]
+    }
+  }
+
+  expect_failures = [data.aws_security_groups.configured]
 }

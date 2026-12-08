@@ -8,6 +8,7 @@ run "integrations_splunk_dependency_monitor_source_inventory" {
   variables {
     module_path = "."
     expected_literals = [
+      "lambda_vpc/eni_policy.json",
       "module \"dependency_monitor\"",
       "resource \"aws_cloudwatch_log_group\" \"dependency_monitor\"",
       "resource \"aws_cloudwatch_event_rule\" \"dependency_monitor\"",
@@ -35,7 +36,7 @@ run "integrations_splunk_dependency_monitor_source_inventory" {
   }
 
   assert {
-    condition     = output.expected_literal_count == 18
+    condition     = output.expected_literal_count == 19
     error_message = "Source inventory count must remain pinned."
   }
 }

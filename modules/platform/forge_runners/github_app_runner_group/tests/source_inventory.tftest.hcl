@@ -8,6 +8,7 @@ run "platform_forge_runners_github_app_runner_group_contract" {
   variables {
     module_path = "."
     expected_literals = [
+      "lambda_vpc/eni_policy.json",
       "module \"register_github_app_runner_group_lambda\"",
       "resource \"aws_cloudwatch_log_group\" \"register_github_app_runner_group_lambda\"",
       "resource \"aws_cloudwatch_event_rule\" \"register_github_app_runner_group_lambda\"",

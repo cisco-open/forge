@@ -8,6 +8,7 @@ run "platform_forge_runners_github_actions_job_logs_contract" {
   variables {
     module_path = "."
     expected_literals = [
+      "lambda_vpc/eni_policy.json",
       "module \"job_log_archiver\"",
       "module \"job_log_dispatcher\"",
       "resource \"aws_cloudwatch_log_group\" \"job_log_archiver\"",

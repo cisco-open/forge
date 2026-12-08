@@ -8,6 +8,7 @@ run "platform_forge_runners_github_global_lock_contract" {
   variables {
     module_path = "."
     expected_literals = [
+      "lambda_vpc/eni_policy.json",
       "module \"clean_global_lock_lambda\"",
       "resource \"aws_dynamodb_table\" \"lock_table\"",
       "resource \"aws_iam_policy\" \"dynamodb_policy\"",
