@@ -12,6 +12,10 @@ module "dependency_monitor" {
   source  = "terraform-aws-modules/lambda/aws"
   version = "8.8.0"
 
+  vpc_subnet_ids         = try(local.lambda_vpc.subnet_ids, null)
+  vpc_security_group_ids = try(local.lambda_vpc.security_group_ids, null)
+  attach_network_policy  = var.lambda_vpc_config != null
+
   function_name = local.dependency_monitor_function_name
   description   = "Probes tenant GitHub App authentication, organization runner API health, rate limits, and regional SSM access."
   handler       = "handler.lambda_handler"

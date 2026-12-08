@@ -73,6 +73,9 @@ Deploy one module instance per Forge AWS region. SSM Parameter Store is
 regional, and all boto3 clients are pinned to the Lambda's `AWS_REGION`, so a
 regional monitor only discovers and probes Forge deployments in that region.
 
+Set `lambda_vpc_config` to attach the monitor to private subnets with outbound
+access to GitHub, the regional AWS APIs, and the configured Splunk endpoints.
+
 ```hcl
 module "splunk_dependency_monitor" {
   source = "path/to/modules/integrations/splunk_dependency_monitor"
@@ -113,6 +116,7 @@ the dependency-probe tenants configured in the shared Observability module.
 | Name | Source | Version |
 | ---- | ------ | ------- |
 | <a name="module_dependency_monitor"></a> [dependency\_monitor](#module\_dependency\_monitor) | terraform-aws-modules/lambda/aws | 8.8.0 |
+| <a name="module_lambda_vpc"></a> [lambda\_vpc](#module\_lambda\_vpc) | ../../helpers/lambda_vpc | n/a |
 
 ## Resources
 
@@ -138,6 +142,7 @@ the dependency-probe tenants configured in the shared Observability module.
 | <a name="input_default_tags"></a> [default\_tags](#input\_default\_tags) | A map of default tags to apply to resources. | `map(string)` | n/a | yes |
 | <a name="input_github_api_version"></a> [github\_api\_version](#input\_github\_api\_version) | GitHub REST API version sent by every regional dependency probe. | `string` | `"2022-11-28"` | no |
 | <a name="input_github_timeout_seconds"></a> [github\_timeout\_seconds](#input\_github\_timeout\_seconds) | Timeout for each GitHub API request. | `number` | `10` | no |
+| <a name="input_lambda_vpc_config"></a> [lambda\_vpc\_config](#input\_lambda\_vpc\_config) | Optional VPC attachment for the Lambda functions. Subnets and security groups must belong to the specified VPC. When no security groups are supplied, a security group with IPv4 HTTPS egress is created. | <pre>object({<br/>    vpc_id             = string<br/>    subnet_ids         = set(string)<br/>    security_group_ids = optional(set(string))<br/>  })</pre> | `null` | no |
 | <a name="input_log_level"></a> [log\_level](#input\_log\_level) | Lambda log level. | `string` | `"INFO"` | no |
 | <a name="input_logging_retention_in_days"></a> [logging\_retention\_in\_days](#input\_logging\_retention\_in\_days) | Number of days to retain dependency-probe Lambda logs. | `number` | `3` | no |
 | <a name="input_schedule_expression"></a> [schedule\_expression](#input\_schedule\_expression) | EventBridge schedule for tenant dependency probes. | `string` | `"cron(*/5 * * * ? *)"` | no |

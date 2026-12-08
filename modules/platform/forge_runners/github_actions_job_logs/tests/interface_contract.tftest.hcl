@@ -8,6 +8,7 @@ run "platform_forge_runners_github_actions_job_logs_interface_contract" {
   variables {
     module_path = "."
     expected_input_variables = [
+      "lambda_vpc_config",
       "event_bus_name",
       "ghes_url",
       "github_app",
@@ -24,6 +25,7 @@ run "platform_forge_runners_github_actions_job_logs_interface_contract" {
       "sqs",
     ]
     expected_interface_literals = [
+      "variable \"lambda_vpc_config\"",
       "variable \"event_bus_name\"",
       "type        = string",
       "description = \"Name of the EventBridge event bus to listen for workflow job events.\"",
@@ -97,9 +99,9 @@ run "platform_forge_runners_github_actions_job_logs_interface_contract" {
 
   assert {
     condition = (
-      output.expected_input_variable_count == 8
+      output.expected_input_variable_count == 9
       && output.expected_output_value_count == 4
-      && output.expected_interface_literal_count == 43
+      && output.expected_interface_literal_count == 44
     )
     error_message = "Interface contract counts must remain pinned for inputs, outputs, and source literals."
   }

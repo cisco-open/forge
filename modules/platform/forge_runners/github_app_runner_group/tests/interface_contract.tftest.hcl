@@ -8,6 +8,7 @@ run "platform_forge_runners_github_app_runner_group_interface_contract" {
   variables {
     module_path = "."
     expected_input_variables = [
+      "lambda_vpc_config",
       "ghes_org",
       "github_api",
       "github_app",
@@ -20,6 +21,7 @@ run "platform_forge_runners_github_app_runner_group_interface_contract" {
     ]
     expected_output_values = []
     expected_interface_literals = [
+      "variable \"lambda_vpc_config\"",
       "variable \"ghes_org\"",
       "description = \"GitHub organization (GHES or GitHub.com).\"",
       "type        = string",
@@ -83,9 +85,9 @@ run "platform_forge_runners_github_app_runner_group_interface_contract" {
 
   assert {
     condition = (
-      output.expected_input_variable_count == 9
+      output.expected_input_variable_count == 10
       && output.expected_output_value_count == 0
-      && output.expected_interface_literal_count == 33
+      && output.expected_interface_literal_count == 34
     )
     error_message = "Interface contract counts must remain pinned for inputs, outputs, and source literals."
   }

@@ -8,6 +8,10 @@ module "job_log_archiver" {
   source  = "terraform-aws-modules/lambda/aws"
   version = "8.8.0"
 
+  vpc_subnet_ids         = try(var.lambda_vpc_config.subnet_ids, null)
+  vpc_security_group_ids = try(var.lambda_vpc_config.security_group_ids, null)
+  attach_network_policy  = var.lambda_vpc_config != null
+
   function_name = local.resource_name_archiver
   handler       = "job_log_archiver.lambda_handler"
   runtime       = "python3.12"

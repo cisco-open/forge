@@ -6,6 +6,8 @@ module "github_actions_job_logs" {
     aws = aws
   }
 
+  lambda_vpc_config = one(module.lambda_vpc[*].configuration)
+
   prefix = var.deployment_config.deployment_prefix
   github_app = {
     key_base64_ssm = {
