@@ -3,6 +3,9 @@ module "register_github_app_runner_group_lambda" {
   source  = "terraform-aws-modules/lambda/aws"
   version = "8.8.0"
 
+  vpc_subnet_ids         = var.lambda_vpc_config == null ? null : var.lambda_vpc_config.subnet_ids
+  vpc_security_group_ids = var.lambda_vpc_config == null ? null : var.lambda_vpc_config.security_group_ids
+
   function_name = "${var.prefix}-register-github-app-runner-group"
   handler       = "github_app_runner_group.lambda_handler"
   runtime       = "python3.12"
@@ -47,6 +50,8 @@ module "register_github_app_runner_group_lambda" {
 }
 
 data "aws_iam_policy_document" "register_github_app_runner_group_lambda" {
+  source_policy_documents = [file("${path.module}/../../../helpers/lambda_vpc/eni_policy.json")]
+
   statement {
     effect = "Allow"
 

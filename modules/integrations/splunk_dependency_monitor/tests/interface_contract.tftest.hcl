@@ -8,6 +8,7 @@ run "integrations_splunk_dependency_monitor_interface_contract" {
   variables {
     module_path = "."
     expected_input_variables = [
+      "lambda_vpc_config",
       "aws_profile",
       "aws_region",
       "default_tags",
@@ -25,6 +26,7 @@ run "integrations_splunk_dependency_monitor_interface_contract" {
       "lambda_log_group_name",
     ]
     expected_interface_literals = [
+      "variable \"lambda_vpc_config\"",
       "variable \"aws_profile\"",
       "description = \"AWS profile to use.\"",
       "variable \"aws_region\"",
@@ -72,9 +74,9 @@ run "integrations_splunk_dependency_monitor_interface_contract" {
 
   assert {
     condition = (
-      output.expected_input_variable_count == 11
+      output.expected_input_variable_count == 12
       && output.expected_output_value_count == 2
-      && output.expected_interface_literal_count == 17
+      && output.expected_interface_literal_count == 18
     )
     error_message = "Interface contract counts must remain pinned."
   }

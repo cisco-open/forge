@@ -8,6 +8,7 @@ run "platform_forge_runners_github_global_lock_interface_contract" {
   variables {
     module_path = "."
     expected_input_variables = [
+      "lambda_vpc_config",
       "github_app",
       "log_level",
       "logging_retention_in_days",
@@ -18,6 +19,7 @@ run "platform_forge_runners_github_global_lock_interface_contract" {
       "dynamodb_policy_arn",
     ]
     expected_interface_literals = [
+      "variable \"lambda_vpc_config\"",
       "variable \"github_app\"",
       "description = \"GitHub App configuration\"",
       "type = object({",
@@ -72,9 +74,9 @@ run "platform_forge_runners_github_global_lock_interface_contract" {
 
   assert {
     condition = (
-      output.expected_input_variable_count == 5
+      output.expected_input_variable_count == 6
       && output.expected_output_value_count == 1
-      && output.expected_interface_literal_count == 24
+      && output.expected_interface_literal_count == 25
     )
     error_message = "Interface contract counts must remain pinned for inputs, outputs, and source literals."
   }

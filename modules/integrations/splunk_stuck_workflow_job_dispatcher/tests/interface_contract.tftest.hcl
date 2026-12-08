@@ -8,6 +8,7 @@ run "integrations_splunk_stuck_workflow_job_dispatcher_interface_contract" {
   variables {
     module_path = "."
     expected_input_variables = [
+      "lambda_vpc_config",
       "aws_profile",
       "aws_region",
       "dedupe_ttl_seconds",
@@ -32,6 +33,7 @@ run "integrations_splunk_stuck_workflow_job_dispatcher_interface_contract" {
       "worker_lambda_log_group_name",
     ]
     expected_interface_literals = [
+      "variable \"lambda_vpc_config\"",
       "variable \"aws_profile\"",
       "type        = string",
       "description = \"AWS profile to use.\"",
@@ -176,9 +178,9 @@ run "integrations_splunk_stuck_workflow_job_dispatcher_interface_contract" {
 
   assert {
     condition = (
-      output.expected_input_variable_count == 11
+      output.expected_input_variable_count == 12
       && output.expected_output_value_count == 9
-      && output.expected_interface_literal_count == 114
+      && output.expected_interface_literal_count == 115
     )
     error_message = "Interface contract counts must remain pinned for inputs, outputs, and source literals."
   }

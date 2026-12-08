@@ -5,6 +5,8 @@ module "github_app_runner_group" {
     aws = aws
   }
 
+  lambda_vpc_config = one(module.lambda_vpc[*].configuration)
+
   prefix = var.deployment_config.deployment_prefix
   github_app = {
     key_base64_ssm = {

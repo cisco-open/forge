@@ -8,6 +8,9 @@ module "job_log_archiver" {
   source  = "terraform-aws-modules/lambda/aws"
   version = "8.8.0"
 
+  vpc_subnet_ids         = var.lambda_vpc_config == null ? null : var.lambda_vpc_config.subnet_ids
+  vpc_security_group_ids = var.lambda_vpc_config == null ? null : var.lambda_vpc_config.security_group_ids
+
   function_name = local.resource_name_archiver
   handler       = "job_log_archiver.lambda_handler"
   runtime       = "python3.12"
@@ -52,6 +55,8 @@ module "job_log_archiver" {
 }
 
 data "aws_iam_policy_document" "job_log_archiver" {
+  source_policy_documents = [file("${path.module}/../../../helpers/lambda_vpc/eni_policy.json")]
+
   statement {
     effect = "Allow"
     actions = [

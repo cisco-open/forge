@@ -8,6 +8,7 @@ run "integrations_splunk_stuck_workflow_job_dispatcher_contract" {
   variables {
     module_path = "."
     expected_literals = [
+      "lambda_vpc/eni_policy.json",
       "module \"dispatcher\"",
       "module \"worker\"",
       "hash_extra = \"dispatcher\"",

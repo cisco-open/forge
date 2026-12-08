@@ -6,6 +6,10 @@ API endpoint. The receiver Lambda validates a path token, normalizes the Splunk
 result, and writes one pending work item to DynamoDB. DynamoDB Streams invokes a
 worker Lambda that performs GitHub App webhook redelivery directly.
 
+Set `lambda_vpc_config` to attach the worker to private subnets with outbound
+access to GitHub and the AWS APIs it uses. The API Gateway integration continues
+to invoke the receiver directly.
+
 ## Flow
 
 ```text
@@ -146,6 +150,7 @@ The tenant mapping is stored in SSM chunks because large multi-tenant configurat
 | Name | Source | Version |
 | ---- | ------ | ------- |
 | <a name="module_dispatcher"></a> [dispatcher](#module\_dispatcher) | terraform-aws-modules/lambda/aws | 8.8.0 |
+| <a name="module_lambda_vpc"></a> [lambda\_vpc](#module\_lambda\_vpc) | ../../helpers/lambda_vpc | n/a |
 | <a name="module_worker"></a> [worker](#module\_worker) | terraform-aws-modules/lambda/aws | 8.8.0 |
 
 ## Resources
@@ -181,6 +186,7 @@ The tenant mapping is stored in SSM chunks because large multi-tenant configurat
 | <a name="input_aws_region"></a> [aws\_region](#input\_aws\_region) | Default AWS region. | `string` | n/a | yes |
 | <a name="input_dedupe_ttl_seconds"></a> [dedupe\_ttl\_seconds](#input\_dedupe\_ttl\_seconds) | Seconds to suppress duplicate redelivery work for the same workflow job. | `number` | `1800` | no |
 | <a name="input_default_tags"></a> [default\_tags](#input\_default\_tags) | A map of default tags to apply to resources. | `map(string)` | n/a | yes |
+| <a name="input_lambda_vpc_config"></a> [lambda\_vpc\_config](#input\_lambda\_vpc\_config) | Optional VPC attachment for the Lambda functions. Subnets and security groups must belong to the specified VPC. When no security groups are supplied, a security group with IPv4 HTTPS egress is created. | <pre>object({<br/>    vpc_id             = string<br/>    subnet_ids         = set(string)<br/>    security_group_ids = optional(list(string))<br/>  })</pre> | `null` | no |
 | <a name="input_log_level"></a> [log\_level](#input\_log\_level) | Log level for application logging (e.g., INFO, DEBUG, WARN, ERROR). | `string` | `"INFO"` | no |
 | <a name="input_logging_retention_in_days"></a> [logging\_retention\_in\_days](#input\_logging\_retention\_in\_days) | Number of days to retain Lambda and API logs. | `number` | `14` | no |
 | <a name="input_name_prefix"></a> [name\_prefix](#input\_name\_prefix) | Prefix for created AWS resources. | `string` | `"forge-stuck-workflow-job-dispatcher"` | no |

@@ -8,6 +8,7 @@ run "platform_forge_runners_interface_contract" {
   variables {
     module_path = "."
     expected_input_variables = [
+      "lambda_vpc_config",
       "arc_deployment_specs",
       "aws_profile",
       "aws_region",
@@ -27,6 +28,7 @@ run "platform_forge_runners_interface_contract" {
       "forge_webhook_relay",
     ]
     expected_interface_literals = [
+      "variable \"lambda_vpc_config\"",
       "variable \"arc_deployment_specs\"",
       "type = object({",
       "cluster_name    = string",
@@ -415,9 +417,9 @@ run "platform_forge_runners_interface_contract" {
 
   assert {
     condition = (
-      output.expected_input_variable_count == 10
+      output.expected_input_variable_count == 11
       && output.expected_output_value_count == 5
-      && output.expected_interface_literal_count == 358
+      && output.expected_interface_literal_count == 359
     )
     error_message = "Interface contract counts must remain pinned for inputs, outputs, and source literals."
   }
