@@ -12,7 +12,7 @@
 # answers through the AWS CLI before pytest starts.
 services:
   ministack:
-    image: ${MINISTACK_IMAGE:-ministackorg/ministack:1.5.40-full@sha256:7140ff8d5313b5b3d98b2ef5557e32af432929dfe703d03335d4a9352a62b6aa}
+    image: ${MINISTACK_IMAGE:-ministackorg/ministack:1.5.46-full@sha256:7108478fd3cec9eb0dd6750eda0d5254212c7db374b62ef1f1cb76ece68ce34e}
     container_name: forge-ministack
     ports:
       - 127.0.0.1:4566:4566
