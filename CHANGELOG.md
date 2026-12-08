@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.19.0](https://github.com/cisco-open/forge/compare/v4.18.1...v4.19.0) (2026-12-08)
+
+
+### Features
+
+* **lambda:** support optional VPC attachment ([#863](https://github.com/cisco-open/forge/issues/863)) ([e88363a](https://github.com/cisco-open/forge/commit/e88363a816d7e8827200c868778e72dfdf6108d3))
+
 ## [4.18.1](https://github.com/cisco-open/forge/compare/v4.18.0...v4.18.1) (2026-11-02)
 
 
