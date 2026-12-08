@@ -3,7 +3,7 @@ variable "lambda_vpc_config" {
   type = object({
     vpc_id             = string
     subnet_ids         = set(string)
-    security_group_ids = optional(set(string))
+    security_group_ids = optional(list(string))
   })
   default = null
 }

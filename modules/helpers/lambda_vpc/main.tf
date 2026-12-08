@@ -3,7 +3,7 @@ variable "config" {
   type = object({
     vpc_id             = string
     subnet_ids         = set(string)
-    security_group_ids = optional(set(string))
+    security_group_ids = optional(list(string))
   })
   nullable = false
 
@@ -53,6 +53,6 @@ output "configuration" {
   description = "Subnet and security group IDs for the Lambda functions."
   value = {
     subnet_ids         = var.config.subnet_ids
-    security_group_ids = var.config.security_group_ids == null ? toset(aws_security_group.lambda[*].id) : var.config.security_group_ids
+    security_group_ids = var.config.security_group_ids == null ? aws_security_group.lambda[*].id : var.config.security_group_ids
   }
 }

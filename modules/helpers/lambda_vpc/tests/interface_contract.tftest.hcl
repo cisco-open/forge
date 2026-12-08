@@ -12,7 +12,7 @@ run "lambda_vpc_interface_contract" {
     expected_interface_literals = [
       "vpc_id             = string",
       "subnet_ids         = set(string)",
-      "security_group_ids = optional(set(string))",
+      "security_group_ids = optional(list(string))",
     ]
   }
 

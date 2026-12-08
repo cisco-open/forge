@@ -22,7 +22,7 @@ run "creates_https_egress_group" {
   }
 
   assert {
-    condition     = output.configuration.subnet_ids == toset(var.config.subnet_ids) && output.configuration.security_group_ids == toset(["sg-00000000000000001"])
+    condition     = output.configuration.subnet_ids == toset(var.config.subnet_ids) && output.configuration.security_group_ids == tolist(["sg-00000000000000001"])
     error_message = "The output must contain the supplied subnets and the generated security group."
   }
 
@@ -39,6 +39,22 @@ run "creates_https_egress_group" {
   }
 }
 
+run "plans_security_group_before_id_is_assigned" {
+  command = plan
+
+  variables {
+    config = {
+      vpc_id     = "vpc-00000000000000001"
+      subnet_ids = ["subnet-00000000000000001"]
+    }
+  }
+
+  assert {
+    condition     = length(output.configuration.security_group_ids) == 1
+    error_message = "The Lambda VPC configuration must include one security group during planning, before AWS assigns its ID."
+  }
+}
+
 run "uses_existing_security_groups" {
   command = plan
 
@@ -51,7 +67,7 @@ run "uses_existing_security_groups" {
   }
 
   assert {
-    condition     = length(aws_security_group.lambda) == 0 && output.configuration.security_group_ids == toset(var.config.security_group_ids)
+    condition     = length(aws_security_group.lambda) == 0 && output.configuration.security_group_ids == tolist(var.config.security_group_ids)
     error_message = "Caller-provided security groups must be used without creating another group."
   }
 }

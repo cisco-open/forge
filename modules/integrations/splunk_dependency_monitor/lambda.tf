@@ -12,8 +12,8 @@ module "dependency_monitor" {
   source  = "terraform-aws-modules/lambda/aws"
   version = "8.8.0"
 
-  vpc_subnet_ids         = try(local.lambda_vpc.subnet_ids, null)
-  vpc_security_group_ids = try(local.lambda_vpc.security_group_ids, null)
+  vpc_subnet_ids         = local.lambda_vpc == null ? null : local.lambda_vpc.subnet_ids
+  vpc_security_group_ids = local.lambda_vpc == null ? null : local.lambda_vpc.security_group_ids
   attach_network_policy  = var.lambda_vpc_config != null
 
   function_name = local.dependency_monitor_function_name
