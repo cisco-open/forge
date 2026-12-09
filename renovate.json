@@ -398,6 +398,13 @@
                 "dependencies",
                 "lambda-layers"
             ]
+        },
+        {
+            "description": "HCSEC-2026-64: HashiCorp releases on or after 2026-12-05 are untrusted; do not update HashiCorp tools",
+            "matchPackageNames": [
+                "/^hashicorp\\//"
+            ],
+            "enabled": false
         }
     ]
 }

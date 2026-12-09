@@ -39,12 +39,16 @@ RUN set -eux; \
     mv ${JQ_ARTIFACT} /usr/local/bin/; \
     chmod 755 /usr/local/bin/jq
 
+# Pinned: HashiCorp release compromise (HCSEC-2026-64); Renovate is disabled for hashicorp/* in renovate.json.
+# 1.15.4 was released 2026-06-03, before the 2026-12-05 cutoff.
 # renovate: datasource=github-releases depName=hashicorp/packer registryUrl=https://github.com/
 ARG PACKER_VERSION="1.15.4"
-ARG PACKER_SRC="https://releases.hashicorp.com/packer/${PACKER_VERSION}/packer_${PACKER_VERSION}_linux_amd64.zip"
+ARG PACKER_SRC="https://releases.hashicorp.com/packer/1.15.4/packer_1.15.4_linux_amd64.zip"
 ARG PACKER_ARTIFACT="packer.zip"
+ARG PACKER_CHECKSUM="15f97a6a99645c7d5308c609973b5280837b38e112beac413ccbce80da927cf1"
 RUN set -eux; \
     wget --progress=dot:giga -O ${PACKER_ARTIFACT} ${PACKER_SRC}; \
+    echo "${PACKER_CHECKSUM} ${PACKER_ARTIFACT}" | sha256sum -c -; \
     unzip -o ${PACKER_ARTIFACT} -d /usr/local/bin/; \
     chmod 755 /usr/local/bin/packer; \
     rm ${PACKER_ARTIFACT}
