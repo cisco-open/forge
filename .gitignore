@@ -18,9 +18,8 @@ override.tf.json
 # Ignore .terraform directory
 .terraform/
 
-# Ignore Terraform state and lock files
+# Ignore Terraform state files (lock files are tracked, HCSEC-2026-64)
 *.tflock
-.terraform.lock.hcl
 .terragrunt-cache
 .ansible/
 providers
