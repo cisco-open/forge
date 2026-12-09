@@ -39,7 +39,7 @@ RUN set -eux; \
     mv ${JQ_ARTIFACT} /usr/local/bin/; \
     chmod 755 /usr/local/bin/jq
 
-# Pinned: HashiCorp release compromise (HCSEC-2026-64); Renovate is disabled for hashicorp/* in renovate.json.
+# Pinned: HashiCorp release compromise (HCSEC-2026-64); Renovate updates for Packer, Vault and Terraform are paused in renovate.json.
 # 1.15.4 was released 2026-06-03, before the 2026-12-05 cutoff.
 # renovate: datasource=github-releases depName=hashicorp/packer registryUrl=https://github.com/
 ARG PACKER_VERSION="1.15.4"

@@ -400,9 +400,9 @@
             ]
         },
         {
-            "description": "HCSEC-2026-64: HashiCorp releases on or after 2026-12-05 are untrusted; do not update HashiCorp tools",
+            "description": "HCSEC-2026-64: HashiCorp releases on or after 2026-12-05 are untrusted; pause Packer, Vault and Terraform binary updates until HashiCorp confirms clean releases (OpenTofu-built providers are unaffected)",
             "matchPackageNames": [
-                "/^hashicorp\\//"
+                "/^hashicorp\\/(packer|vault|terraform)$/"
             ],
             "enabled": false
         }
