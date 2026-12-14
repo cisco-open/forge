@@ -135,7 +135,7 @@ repos:
   # Docker Hooks
   # ---------------------
   - repo: https://github.com/hadolint/hadolint
-    rev: 2eece55955ced00200be9729e9728cb7dacca505  # frozen: v2.15.1
+    rev: 362774a60f0f9bec4aabb7c6c367a7c40630ee00  # frozen: v2.16.1
     hooks:
       - id: hadolint
         name: Docker · Linter
@@ -233,7 +233,7 @@ repos:
         exclude: (docs/operations/repo-blueprints/)
 
   - repo: https://github.com/antonbabenko/pre-commit-terraform
-    rev: b9e409b0fee34ee0eee7e6f6a407061f15032926  # frozen: v1.109.5
+    rev: dffa0ea7d094c199ffff7baa428deaf423d1a700  # frozen: v1.109.6
     hooks:
       - id: terraform_fmt
         name: Terraform · Formatter
