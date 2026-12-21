@@ -8,6 +8,13 @@ variable "aws_region" {
   description = "Assuming single region for now."
 }
 
+variable "arc_chart_version" {
+  description = "Helm chart version for both the ARC controller and runner scale sets."
+  type        = string
+  default     = "0.15.1"
+  nullable    = false
+}
+
 variable "runner_configs" {
   type = object({
     prefix           = string

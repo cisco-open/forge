@@ -26,7 +26,7 @@ resource "null_resource" "karpenter" {
   ]
 
   triggers = {
-    chart_version      = "1.14.0"
+    chart_version      = var.karpenter_chart_version
     service_account    = module.karpenter.service_account
     cluster_name       = module.eks.cluster_name
     cluster_endpoint   = module.eks.cluster_endpoint
@@ -37,7 +37,10 @@ resource "null_resource" "karpenter" {
   # --- CREATE / UPDATE ---
   provisioner "local-exec" {
     interpreter = ["/bin/bash", "-c"]
-    command     = <<EOF
+    environment = {
+      KARPENTER_CHART_VERSION = self.triggers.chart_version
+    }
+    command = <<EOF
 set -euxo pipefail
 
 echo "PATH=$PATH"
@@ -55,7 +58,7 @@ EOF2
 helm --kube-context ${self.triggers.kube_context} upgrade \
   --install karpenter oci://public.ecr.aws/karpenter/karpenter \
   --namespace karpenter \
-  --version ${self.triggers.chart_version} \
+  --version "$KARPENTER_CHART_VERSION" \
   --set serviceAccount.name=${self.triggers.service_account} \
   --set dnsPolicy=Default \
   --set settings.clusterName=${self.triggers.cluster_name} \

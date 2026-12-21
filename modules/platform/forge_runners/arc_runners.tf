@@ -7,6 +7,8 @@ module "arc_runners" {
   aws_profile = var.aws_profile
   aws_region  = var.aws_region
 
+  arc_chart_version = var.arc_deployment_specs.arc_chart_version
+
   tenant_configs = {
     ecr_registries = var.deployment_config.tenant.ecr_registries
     name           = var.deployment_config.tenant.name

@@ -8,6 +8,7 @@ run "platform_arc_deployment_interface_contract" {
   variables {
     module_path = "."
     expected_input_variables = [
+      "arc_chart_version",
       "aws_profile",
       "aws_region",
       "runner_configs",
@@ -20,6 +21,7 @@ run "platform_arc_deployment_interface_contract" {
       "subnet_cidr_blocks",
     ]
     expected_interface_literals = [
+      "variable \"arc_chart_version\"",
       "variable \"aws_profile\"",
       "type        = string",
       "description = \"AWS profile to use.\"",
@@ -111,9 +113,9 @@ run "platform_arc_deployment_interface_contract" {
 
   assert {
     condition = (
-      output.expected_input_variable_count == 4
+      output.expected_input_variable_count == 5
       && output.expected_output_value_count == 4
-      && output.expected_interface_literal_count == 61
+      && output.expected_interface_literal_count == 62
     )
     error_message = "Interface contract counts must remain pinned for inputs, outputs, and source literals."
   }
