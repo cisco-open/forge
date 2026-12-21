@@ -1,6 +1,6 @@
 ---
 cluster_name: forge-euw1-prod
-cluster_version: '1.31'
+cluster_version: '1.37'
 cluster_size:
   instance_type: m5.large
   min_size: 3
@@ -11,9 +11,9 @@ subnet_ids:
   - subnet-0123456789abcdef0
 vpc_id: vpc-0abc1234def567890
 cluster_ami_filter:
-  - EKS1.31Ubuntu22-amd64-hvm-*
+  - amazon-eks-node-al2023-x86_64-standard-1.37-v*
 cluster_ami_owners:
-  - '123456789012'
+  - amazon
 cluster_volume:
   size: 200
   iops: 3000

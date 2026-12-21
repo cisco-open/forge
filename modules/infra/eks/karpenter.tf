@@ -26,7 +26,7 @@ resource "null_resource" "karpenter" {
   ]
 
   triggers = {
-    chart_version      = "1.14.0"
+    chart_version      = "1.15.5"
     service_account    = module.karpenter.service_account
     cluster_name       = module.eks.cluster_name
     cluster_endpoint   = module.eks.cluster_endpoint
