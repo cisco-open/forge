@@ -10,6 +10,7 @@ run "infra_eks_interface_contract" {
     expected_input_variables = [
       "aws_profile",
       "aws_region",
+      "calico_version",
       "cluster_admin_role_arn",
       "cluster_ami_filter",
       "cluster_ami_owners",
@@ -21,6 +22,7 @@ run "infra_eks_interface_contract" {
       "cluster_volume",
       "default_tags",
       "external_access_cidr_blocks",
+      "karpenter_chart_version",
       "karpenter_node_pool",
       "subnet_ids",
       "tags",
@@ -38,6 +40,7 @@ run "infra_eks_interface_contract" {
       "description = \"AWS profile to use.\"",
       "variable \"aws_region\"",
       "description = \"Default AWS region.\"",
+      "variable \"calico_version\"",
       "variable \"cluster_admin_role_arn\"",
       "description = \"Full ARN of IAM role for EKS cluster admin access.\"",
       "default     = \"\"",
@@ -58,6 +61,7 @@ run "infra_eks_interface_contract" {
       "min_size      = number",
       "max_size      = number",
       "desired_size  = number",
+      "variable \"karpenter_chart_version\"",
       "variable \"karpenter_node_pool\"",
       "description = \"Configuration for the Karpenter NodePool.\"",
       "instance_families    = optional(list(string), [\"m6i\", \"m5\", \"c6i\", \"c5\", \"r6i\", \"r5\"])",
@@ -130,9 +134,9 @@ run "infra_eks_interface_contract" {
 
   assert {
     condition = (
-      output.expected_input_variable_count == 17
+      output.expected_input_variable_count == 19
       && output.expected_output_value_count == 4
-      && output.expected_interface_literal_count == 67
+      && output.expected_interface_literal_count == 69
     )
     error_message = "Interface contract counts must remain pinned for inputs, outputs, and source literals."
   }

@@ -1,6 +1,9 @@
 resource "null_resource" "patch_calico_installation" {
   depends_on = [null_resource.wait_for_cluster]
   provisioner "local-exec" {
+    environment = {
+      CALICO_VERSION = "v${var.calico_version}"
+    }
     command = <<EOF
       set -eu
 
@@ -24,9 +27,9 @@ resource "null_resource" "patch_calico_installation" {
       done
 
       kubectl --context "$kube_context" delete daemonset -n kube-system aws-node --ignore-not-found=true
-      kubectl --context "$kube_context" apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/operator-crds.yaml --server-side
+      kubectl --context "$kube_context" apply -f "https://raw.githubusercontent.com/projectcalico/calico/$CALICO_VERSION/manifests/operator-crds.yaml" --server-side
       kubectl --context "$kube_context" wait --for=condition=Established --timeout=60s customresourcedefinition/installations.operator.tigera.io
-      kubectl --context "$kube_context" apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/tigera-operator.yaml --server-side
+      kubectl --context "$kube_context" apply -f "https://raw.githubusercontent.com/projectcalico/calico/$CALICO_VERSION/manifests/tigera-operator.yaml" --server-side
 
       kubectl --context "$kube_context" apply -f - <<EOT
 apiVersion: operator.tigera.io/v1

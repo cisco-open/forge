@@ -191,6 +191,7 @@ locals {
 
   arc_cluster_name    = local.config.arc_cluster_name
   migrate_arc_cluster = local.config.migrate_arc_cluster
+  arc_chart_version   = try(local.config.arc_chart_version, null)
 
   arc_runner_specs = {
     for size, spec in local.config.arc_runner_specs :

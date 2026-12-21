@@ -28,6 +28,11 @@ Use the blue-green flow when the change touches the EKS foundation or ARC
 runtime: EKS version, node AMIs, Karpenter, Calico, EBS CSI, Pod Identity, ARC
 controller, ARC scale-set templates, or cluster-level access integrations.
 
+In the Terragrunt examples, `arc_chart_version` in the tenant config selects both
+ARC charts. Set `karpenter_chart_version` and `calico_version` in the replacement
+cluster config. Check upstream Kubernetes compatibility before choosing an
+override. [Calico](https://docs.tigera.io/calico/latest/getting-started/kubernetes/requirements#supported-versions) · [Karpenter](https://karpenter.sh/docs/upgrading/compatibility/#compatibility-matrix)
+
 The operating model is:
 
 - two EKS folders per region, usually `blue` and `green`

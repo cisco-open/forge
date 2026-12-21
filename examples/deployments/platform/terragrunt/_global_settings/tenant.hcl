@@ -68,9 +68,10 @@ inputs = {
   }
 
   arc_deployment_specs = {
-    cluster_name    = local.config.locals.arc_cluster_name
-    migrate_cluster = local.config.locals.migrate_arc_cluster
-    runner_specs    = local.config.locals.arc_runner_specs
+    cluster_name      = local.config.locals.arc_cluster_name
+    migrate_cluster   = local.config.locals.migrate_arc_cluster
+    arc_chart_version = try(local.config.locals.arc_chart_version, null)
+    runner_specs      = local.config.locals.arc_runner_specs
   }
 
   github_webhook_relay = local.config.locals.github_webhook_relay

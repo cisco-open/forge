@@ -444,8 +444,9 @@ variable "deployment_config" {
 
 variable "arc_deployment_specs" {
   type = object({
-    cluster_name    = string
-    migrate_cluster = optional(bool, false)
+    cluster_name      = string
+    migrate_cluster   = optional(bool, false)
+    arc_chart_version = optional(string)
     karpenter_node_pool = optional(object({
       requirements = optional(list(object({
         key        = string
@@ -519,6 +520,7 @@ variable "arc_deployment_specs" {
     - cluster_name   : Name of the EKS cluster used for ARC runners.
     - migrate_cluster: Optional flag to indicate a one-time migration or
       blue/green cutover of the ARC runner cluster.
+    - arc_chart_version: Optional version for both ARC Helm charts.
     - runner_specs   : Map of ARC runner pool keys to their sizing and
       container resource settings.
 

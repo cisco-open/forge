@@ -40,6 +40,20 @@ variable "cluster_size" {
   })
 }
 
+variable "karpenter_chart_version" {
+  description = "Karpenter Helm chart version for the EKS cluster."
+  type        = string
+  default     = "1.15.5"
+  nullable    = false
+}
+
+variable "calico_version" {
+  description = "Calico release version without the v prefix for cluster bootstrap."
+  type        = string
+  default     = "3.33.1"
+  nullable    = false
+}
+
 variable "karpenter_node_pool" {
   description = "Configuration for the Karpenter NodePool."
   type = object({

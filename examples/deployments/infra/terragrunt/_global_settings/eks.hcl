@@ -48,7 +48,7 @@ locals {
   eks_settings_data = read_terragrunt_config(find_in_parent_folders("eks/config.hcl"))
 }
 
-inputs = {
+inputs = merge({
   # Core Environment
   env            = local.env_name
   aws_account_id = local.aws_account_id
@@ -72,4 +72,9 @@ inputs = {
   cluster_tags = local.cluster_tags
   tags         = local.tags
   default_tags = local.default_tags
-}
+  }, {
+  for name, version in {
+    calico_version          = try(local.eks_settings_data.locals.config.calico_version, null)
+    karpenter_chart_version = try(local.eks_settings_data.locals.config.karpenter_chart_version, null)
+  } : name => version if version != null
+})
