@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.20.0](https://github.com/cisco-open/forge/compare/v4.19.0...v4.20.0) (2026-12-21)
+
+
+### Features
+
+* **arc:** upgrade ARC and EKS components with configurable versions ([#879](https://github.com/cisco-open/forge/issues/879)) ([a5590c7](https://github.com/cisco-open/forge/commit/a5590c79c0fbf464f1c0733ea02aad88ff4743cf))
+
 ## [4.19.0](https://github.com/cisco-open/forge/compare/v4.18.1...v4.19.0) (2026-12-08)
 
 
