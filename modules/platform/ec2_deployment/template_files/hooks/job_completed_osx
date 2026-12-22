@@ -114,22 +114,20 @@ export AWS_SHARED_CREDENTIALS_FILE=/dev/null
 export AWS_CONFIG_FILE=/dev/null
 export AWS_SDK_LOAD_CONFIG=0
 
-TOKEN=$(curl -fsS -X PUT "http://169.254.169.254/latest/api/token" \
-  -H "X-aws-ec2-metadata-token-ttl-seconds: 300" 2>/dev/null || true)
-
-IMDS_HEADERS=()
-if [[ -n "$TOKEN" ]]; then
-  IMDS_HEADERS=(-H "X-aws-ec2-metadata-token: $TOKEN")
+if ! TOKEN=$(curl -q -fsS --noproxy '*' --max-time 5 \
+    -X PUT -H "X-aws-ec2-metadata-token-ttl-seconds: 300" \
+    http://169.254.169.254/latest/api/token) || [[ -z "$TOKEN" ]]; then
+    echo "job-hook: WARNING: could not obtain an IMDSv2 token; skipping EC2 job tags" >&2
+    exit 0
 fi
 
-INSTANCE_ID=$(curl -fsS "${IMDS_HEADERS[@]}" \
-  http://169.254.169.254/latest/meta-data/instance-id 2>/dev/null || true)
-REGION=$(curl -fsS "${IMDS_HEADERS[@]}" \
-  http://169.254.169.254/latest/dynamic/instance-identity/document 2>/dev/null | jq -r .region)
-
-if [[ -z "$INSTANCE_ID" || -z "$REGION" ]]; then
-  echo "Unable to resolve EC2 instance metadata; skipping completion timestamp tag"
-  exit 0
+if ! IDENTITY=$(curl -q -fsS --noproxy '*' --max-time 5 \
+    -H "X-aws-ec2-metadata-token: $TOKEN" \
+    http://169.254.169.254/latest/dynamic/instance-identity/document) ||
+    ! INSTANCE_ID=$(jq -er '.instanceId | strings | select(test("^i-[0-9a-f]+$"))' <<<"$IDENTITY") ||
+    ! REGION=$(jq -er '.region | strings | select(length > 0)' <<<"$IDENTITY"); then
+    echo "job-hook: WARNING: could not resolve EC2 instance metadata through IMDSv2; skipping EC2 job tags" >&2
+    exit 0
 fi
 
 COMPLETED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
@@ -137,6 +135,5 @@ COMPLETED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 aws ec2 create-tags \
   --region "$REGION" \
   --resources "$INSTANCE_ID" \
-  --tags "Key=ghr:completed_at,Value=$COMPLETED_AT"
-
-echo "Tagged $INSTANCE_ID with completion timestamp ($COMPLETED_AT)"
+  --tags "Key=ghr:completed_at,Value=$COMPLETED_AT" &&
+    echo "Tagged $INSTANCE_ID with completion timestamp ($COMPLETED_AT)"
