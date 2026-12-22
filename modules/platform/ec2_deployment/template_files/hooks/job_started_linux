@@ -63,7 +63,20 @@ fi
 
 echo "GitHub Actions environment variables exported to $LOG_FILE"
 
-INSTANCE_ID=$(wget -q -O - http://169.254.169.254/latest/dynamic/instance-identity/document | jq -r '.instanceId')
+if ! TOKEN=$(curl -q -fsS --noproxy '*' --max-time 5 \
+    -X PUT -H "X-aws-ec2-metadata-token-ttl-seconds: 300" \
+    http://169.254.169.254/latest/api/token) || [[ -z "$TOKEN" ]]; then
+    echo "job-hook: WARNING: could not obtain an IMDSv2 token; skipping EC2 job tags" >&2
+    exit 0
+fi
+
+if ! INSTANCE_ID=$(curl -q -fsS --noproxy '*' --max-time 5 \
+    -H "X-aws-ec2-metadata-token: $TOKEN" \
+    http://169.254.169.254/latest/meta-data/instance-id) || [[ ! "$INSTANCE_ID" =~ ^i-[0-9a-f]+$ ]]; then
+    echo "job-hook: WARNING: could not resolve the EC2 instance ID through IMDSv2; skipping EC2 job tags" >&2
+    exit 0
+fi
+
 aws ec2 create-tags --cli-input-json "$(jq -n \
     --arg instance "$INSTANCE_ID" \
     --arg repository "$GITHUB_REPOSITORY" \
@@ -92,6 +105,4 @@ aws ec2 create-tags --cli-input-json "$(jq -n \
       {Key:"ghr:actor", Value:$actor},
       {Key:"ghr:started_at", Value:$started_at}
     ]
-  }')"
-
-echo "Instance $INSTANCE_ID tagged with GitHub Actions metadata"
+  }')" && echo "Instance $INSTANCE_ID tagged with GitHub Actions metadata"

@@ -1,0 +1,135 @@
+"""Exercise Linux runner job-start tagging with local command stubs."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+pytestmark = pytest.mark.contract
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+HOOK = REPO_ROOT.joinpath(
+    'modules/platform/ec2_deployment/template_files/hooks/job_started_linux'
+)
+INSTANCE_ID = 'i-0123456789abcdef0'
+TOKEN_URL = 'http://169.254.169.254/latest/api/token'
+INSTANCE_ID_URL = 'http://169.254.169.254/latest/meta-data/instance-id'
+
+COMMAND_STUB = f'''#!/usr/bin/env python3
+import json
+import os
+import sys
+from pathlib import Path
+
+command = Path(sys.argv[0]).name
+args = sys.argv[1:]
+scenario = os.environ['HOOK_TEST_SCENARIO']
+with Path(os.environ['HOOK_TEST_CALLS']).open('a', encoding='utf-8') as log:
+    print(json.dumps([command, *args]), file=log)
+
+if command == 'aws':
+    raise SystemExit(1 if scenario == 'tag-error' else 0)
+if args[-1] == {TOKEN_URL!r}:
+    if scenario == 'token-error':
+        raise SystemExit(22)
+    if scenario != 'empty-token':
+        print('test-imds-token')
+elif args[-1] == {INSTANCE_ID_URL!r}:
+    if scenario == 'metadata-error':
+        raise SystemExit(22)
+    print('invalid' if scenario == 'invalid-id' else {INSTANCE_ID!r})
+else:
+    raise SystemExit(99)
+'''
+
+
+def run_hook(
+    tmp_path: Path, scenario: str = 'success'
+) -> tuple[subprocess.CompletedProcess[str], list[list[str]]]:
+    bin_dir = tmp_path / 'bin'
+    bin_dir.mkdir()
+    for name in ('curl', 'aws'):
+        stub = bin_dir / name
+        stub.write_text(COMMAND_STUB, encoding='utf-8')
+        stub.chmod(0o755)
+    (bin_dir / 'python3').symlink_to(sys.executable)
+    for name in ('jq', 'date'):
+        executable = shutil.which(name)
+        assert executable is not None, f'{name} is required to test the runner hook'
+        (bin_dir / name).symlink_to(executable)
+
+    calls_path = tmp_path / 'calls.jsonl'
+    result = subprocess.run(
+        ['/bin/bash', str(HOOK)],
+        env={
+            'HOME': str(tmp_path),
+            'PATH': str(bin_dir),
+            'HOOK_TEST_SCENARIO': scenario,
+            'HOOK_TEST_CALLS': str(calls_path),
+            'GITHUB_REPOSITORY': 'example/project',
+        },
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    calls = (
+        [json.loads(line) for line in calls_path.read_text().splitlines()]
+        if calls_path.exists()
+        else []
+    )
+    return result, calls
+
+
+def test_linux_hook_tags_instance_using_imdsv2(tmp_path: Path) -> None:
+    result, calls = run_hook(tmp_path)
+
+    assert result.returncode == 0
+    assert [call[0] for call in calls] == ['curl', 'curl', 'aws']
+    token_call, instance_call, aws_call = calls
+    assert token_call[-1] == TOKEN_URL
+    assert token_call[token_call.index('-X') + 1] == 'PUT'
+    assert 'X-aws-ec2-metadata-token-ttl-seconds: 300' in token_call
+    assert instance_call[-1] == INSTANCE_ID_URL
+    assert 'X-aws-ec2-metadata-token: test-imds-token' in instance_call
+    assert aws_call[:4] == ['aws', 'ec2', 'create-tags', '--cli-input-json']
+    payload = json.loads(aws_call[4])
+    assert payload['Resources'] == [INSTANCE_ID]
+    tags = {tag['Key']: tag['Value'] for tag in payload['Tags']}
+    assert tags['ghr:repository'] == 'example/project'
+    assert f'Instance {INSTANCE_ID} tagged' in result.stdout
+    assert 'test-imds-token' not in result.stdout + result.stderr
+
+
+@pytest.mark.parametrize(
+    ('scenario', 'requested_urls'),
+    [
+        ('token-error', [TOKEN_URL]),
+        ('empty-token', [TOKEN_URL]),
+        ('metadata-error', [TOKEN_URL, INSTANCE_ID_URL]),
+        ('invalid-id', [TOKEN_URL, INSTANCE_ID_URL]),
+    ],
+)
+def test_linux_hook_skips_tagging_when_imdsv2_metadata_is_unavailable(
+    tmp_path: Path, scenario: str, requested_urls: list[str]
+) -> None:
+    result, calls = run_hook(tmp_path, scenario)
+
+    assert result.returncode == 0
+    assert [(call[0], call[-1]) for call in calls] == [
+        ('curl', url) for url in requested_urls
+    ]
+    assert 'skipping EC2 job tags' in result.stderr
+
+
+def test_linux_hook_reports_success_only_after_aws_tags_instance(tmp_path: Path) -> None:
+    result, calls = run_hook(tmp_path, 'tag-error')
+
+    assert [call[0] for call in calls] == ['curl', 'curl', 'aws']
+    assert result.returncode == 1
+    assert 'tagged with GitHub Actions metadata' not in result.stdout
