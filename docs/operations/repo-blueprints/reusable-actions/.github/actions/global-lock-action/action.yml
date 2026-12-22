@@ -55,12 +55,19 @@ runs:
             ROLE_PREFIX=$(echo "$ROLE_ARN" | cut -d'/' -f2 | cut -d'-' -f1-3)
             REGION=$POD_AWS_DEFAULT_REGION
 
-        # Detect EC2 VM
-        elif curl --connect-timeout 1 -s http://169.254.169.254/latest/meta-data/ > /dev/null; then
+        # Detect EC2 VM using the IMDSv2 token endpoint.
+        elif IMDS_TOKEN=$(curl -q -fsS --noproxy '*' --connect-timeout 1 --max-time 3 \
+            -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' \
+            http://169.254.169.254/latest/api/token) && [[ -n "$IMDS_TOKEN" ]]; then
             ENV_TYPE="vm"
             echo "Running on EC2 VM"
-            ROLE_PREFIX=$(curl -s http://169.254.169.254/latest/meta-data/iam/info | jq -r '.InstanceProfileArn' | cut -d'/' -f2 | cut -d'-' -f1-3)
-            REGION=$(curl -s http://169.254.169.254/latest/meta-data/placement/region)
+            PROFILE_ARN=$(curl -q -fsS --noproxy '*' --max-time 5 \
+                -H "X-aws-ec2-metadata-token: $IMDS_TOKEN" \
+                http://169.254.169.254/latest/meta-data/iam/info | jq -er '.InstanceProfileArn')
+            ROLE_PREFIX=$(echo "$PROFILE_ARN" | cut -d'/' -f2 | cut -d'-' -f1-3)
+            REGION=$(curl -q -fsS --noproxy '*' --max-time 5 \
+                -H "X-aws-ec2-metadata-token: $IMDS_TOKEN" \
+                http://169.254.169.254/latest/meta-data/placement/region)
 
         else
             ENV_TYPE="unknown"

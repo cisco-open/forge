@@ -82,10 +82,11 @@ function Invoke-Imds {
         [string]$Token
     )
 
-    $headers = @{}
-    if ($Token) {
-        $headers['X-aws-ec2-metadata-token'] = $Token
+    if ([string]::IsNullOrWhiteSpace($Token)) {
+        throw 'Could not obtain an IMDSv2 token.'
     }
+
+    $headers = @{ 'X-aws-ec2-metadata-token' = $Token }
 
     return Invoke-RestMethod `
         -Method Get `
