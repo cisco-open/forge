@@ -61,21 +61,20 @@ def summarize_junit(label: str, path: Path) -> JunitSummary:
 
     try:
         root = ET.parse(path).getroot()
-    except ET.ParseError as exc:
+        suites = list(root.iter('testsuite'))
+        if not suites and root.tag == 'testsuite':
+            suites = [root]
+
+        return JunitSummary(
+            label=label,
+            tests=sum(int(suite.get('tests', 0)) for suite in suites),
+            failures=sum(int(suite.get('failures', 0)) for suite in suites),
+            errors=sum(int(suite.get('errors', 0)) for suite in suites),
+            skipped=sum(int(suite.get('skipped', 0)) for suite in suites),
+            duration=sum(float(suite.get('time', 0.0)) for suite in suites),
+        )
+    except (ET.ParseError, ValueError) as exc:
         return JunitSummary(label=label, parse_error=str(exc))
-
-    suites = list(root.iter('testsuite'))
-    if not suites and root.tag == 'testsuite':
-        suites = [root]
-
-    return JunitSummary(
-        label=label,
-        tests=sum(int(suite.get('tests', 0)) for suite in suites),
-        failures=sum(int(suite.get('failures', 0)) for suite in suites),
-        errors=sum(int(suite.get('errors', 0)) for suite in suites),
-        skipped=sum(int(suite.get('skipped', 0)) for suite in suites),
-        duration=sum(float(suite.get('time', 0.0)) for suite in suites),
-    )
 
 
 def add_coverage(lines: list[str], coverage_path: Path) -> None:

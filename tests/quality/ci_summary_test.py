@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 SUMMARY_MODULE_PATH = Path(__file__).resolve(
 ).parents[2] / 'scripts' / 'ci_summary.py'
 SUMMARY_SPEC = importlib.util.spec_from_file_location(
@@ -58,6 +60,29 @@ def test_build_summary_reports_missing_and_invalid_junit(
     assert '**Result:** failed' in markdown
     assert '**Missing result files:** `Missing`' in markdown
     assert '**Invalid JUnit XML for `Invalid`:**' in markdown
+
+
+@pytest.mark.parametrize('attribute', ['tests="unknown"', 'time="n/a"'])
+def test_invalid_junit_number_preserves_other_suites(
+    tmp_path: Path, attribute: str,
+) -> None:
+    invalid = tmp_path / 'invalid.xml'
+    invalid.write_text(f'<testsuite {attribute} />', encoding='utf-8')
+    valid = tmp_path / 'valid.xml'
+    valid.write_text('<testsuite tests="2" />', encoding='utf-8')
+
+    markdown = ci_summary.build_summary(
+        argparse.Namespace(
+            title='Mixed results',
+            input_markdown=None,
+            junit=[f'Broken={invalid}', f'Valid={valid}'],
+            coverage=None,
+        )
+    )
+
+    assert '**Result:** failed' in markdown
+    assert '**Invalid JUnit XML for `Broken`:**' in markdown
+    assert '| Valid | 2 | 0 | 0 | 0 | 2 | 0.00s | passed |' in markdown
 
 
 def test_build_summary_reports_lowest_lambda_coverage(
