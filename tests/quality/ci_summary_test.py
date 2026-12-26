@@ -62,7 +62,13 @@ def test_build_summary_reports_missing_and_invalid_junit(
     assert '**Invalid JUnit XML for `Invalid`:**' in markdown
 
 
-@pytest.mark.parametrize('attribute', ['tests="unknown"', 'time="n/a"'])
+@pytest.mark.parametrize(
+    'attribute',
+    [
+        'tests="unknown"', 'time="n/a"', 'tests="-1"', 'errors="-1"',
+        'skipped="-1"', 'time="-1"', 'time="NaN"', 'time="Infinity"',
+    ],
+)
 def test_invalid_junit_number_preserves_other_suites(
     tmp_path: Path, attribute: str,
 ) -> None:
@@ -83,6 +89,20 @@ def test_invalid_junit_number_preserves_other_suites(
     assert '**Result:** failed' in markdown
     assert '**Invalid JUnit XML for `Broken`:**' in markdown
     assert '| Valid | 2 | 0 | 0 | 0 | 2 | 0.00s | passed |' in markdown
+
+
+def test_negative_failure_count_cannot_cancel_another_suite(tmp_path: Path) -> None:
+    junit = tmp_path / 'results.xml'
+    junit.write_text(
+        '<testsuites><testsuite tests="2" failures="1"/>'
+        '<testsuite tests="1" failures="-1"/></testsuites>',
+        encoding='utf-8',
+    )
+
+    summary = ci_summary.summarize_junit('Example', junit)
+
+    assert summary.result == 'invalid'
+    assert 'failures' in summary.parse_error
 
 
 def test_build_summary_reports_lowest_lambda_coverage(

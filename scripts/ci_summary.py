@@ -7,6 +7,7 @@ identified by a hidden marker.
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -61,18 +62,21 @@ def summarize_junit(label: str, path: Path) -> JunitSummary:
 
     try:
         root = ET.parse(path).getroot()
-        suites = list(root.iter('testsuite'))
-        if not suites and root.tag == 'testsuite':
-            suites = [root]
+        counts = dict.fromkeys(('tests', 'failures', 'errors', 'skipped'), 0)
+        duration = 0.0
+        for suite in root.iter('testsuite'):
+            for name in counts:
+                value = int(suite.get(name, '0'))
+                if value < 0:
+                    raise ValueError(f'{name} must be non-negative')
+                counts[name] += value
 
-        return JunitSummary(
-            label=label,
-            tests=sum(int(suite.get('tests', 0)) for suite in suites),
-            failures=sum(int(suite.get('failures', 0)) for suite in suites),
-            errors=sum(int(suite.get('errors', 0)) for suite in suites),
-            skipped=sum(int(suite.get('skipped', 0)) for suite in suites),
-            duration=sum(float(suite.get('time', 0.0)) for suite in suites),
-        )
+            seconds = float(suite.get('time', '0'))
+            duration += seconds
+            if seconds < 0 or not math.isfinite(duration):
+                raise ValueError('time must be finite and non-negative')
+
+        return JunitSummary(label=label, duration=duration, **counts)
     except (ET.ParseError, ValueError) as exc:
         return JunitSummary(label=label, parse_error=str(exc))
 
