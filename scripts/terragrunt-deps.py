@@ -32,13 +32,16 @@ def parse_tree_line(line: str) -> tuple[int, str] | None:
     return None
 
 
-def read_dag(args: argparse.Namespace) -> list[str]:
+def read_dag(
+    args: argparse.Namespace,
+) -> tuple[dict[str, list[str]], dict[str, str]]:
     if args.dag_file:
         if args.dag_file == '-':
-            return sys.stdin.read().splitlines()
-        return Path(args.dag_file).read_text(encoding='utf-8').splitlines()
+            return build_dependency_map(sys.stdin.read().splitlines())
+        saved = Path(args.dag_file).read_text(encoding='utf-8')
+        return build_dependency_map(saved.splitlines())
 
-    command = [args.terragrunt_bin, 'list', '-T', '--dag']
+    command = [args.terragrunt_bin, 'find', '--json', '--dag', '--dependencies']
     if args.working_dir:
         command.extend(['--working-dir', args.working_dir])
 
@@ -54,7 +57,34 @@ def read_dag(args: argparse.Namespace) -> list[str]:
             print(result.stderr, end='', file=sys.stderr)
         raise RuntimeError(f'terragrunt exited with {result.returncode}')
 
-    return result.stdout.splitlines()
+    try:
+        units = json.loads(result.stdout)
+    except json.JSONDecodeError as error:
+        raise RuntimeError(f'invalid Terragrunt JSON: {error}') from error
+
+    if not isinstance(units, list):
+        raise RuntimeError('expected a list of Terragrunt units')
+
+    # Terragrunt lists prerequisites. The reinstall script needs the reverse
+    # edges, keyed by full path because unit names repeat across environments.
+    children: dict[str, list[str]] = {}
+    original_paths: dict[str, str] = {}
+    for unit in units:
+        if not isinstance(unit, dict) or not isinstance(unit.get('path'), str):
+            raise RuntimeError('invalid Terragrunt unit path')
+        path = normalize(unit['path'])
+        original_paths[path] = unit['path']
+        dependencies = unit.get('dependencies', [])
+        if not isinstance(dependencies, list):
+            raise RuntimeError(f'invalid dependencies for {path}')
+        for dependency in dependencies:
+            if not isinstance(dependency, str):
+                raise RuntimeError(f'invalid dependency for {path}')
+            dependents = children.setdefault(normalize(dependency), [])
+            if path not in dependents:
+                dependents.append(path)
+
+    return children, original_paths
 
 
 def build_dependency_map(
@@ -113,7 +143,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         '-f',
         '--dag-file',
-        help="Read saved DAG output from a file. Use '-' for stdin.",
+        help="Read saved Terragrunt tree output from a file. Use '-' for stdin.",
     )
     parser.add_argument(
         '-w',
@@ -132,7 +162,7 @@ def main(argv: list[str]) -> int:
     args = parse_args(argv)
 
     try:
-        children, original_paths = build_dependency_map(read_dag(args))
+        children, original_paths = read_dag(args)
         path = resolve_path(args.path, original_paths)
         deps = [original_paths[dep] for dep in children.get(path, [])]
         print(

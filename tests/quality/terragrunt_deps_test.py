@@ -93,3 +93,38 @@ def test_terragrunt_deps_reports_missing_path(tmp_path: Path) -> None:
     assert result.returncode == 1
     assert result.stdout == ''
     assert 'Error: path not found in DAG: live/network' in result.stderr
+
+
+def test_live_dag_inverts_only_direct_edges_by_full_path(tmp_path: Path) -> None:
+    # A tree drawing character is legal in a unit name.
+    units = [
+        {'path': 'dev/blue'},
+        {'path': 'prod/blue'},
+        {'path': 'dev/api', 'dependencies': ['dev/blue']},
+        {'path': 'prod/api', 'dependencies': ['prod/blue', 'prod/cache']},
+        {'path': 'prod/zone├──west', 'dependencies': ['prod/blue']},
+        {'path': 'prod/web', 'dependencies': ['prod/api']},
+    ]
+    binary = tmp_path / 'terragrunt'
+    binary.write_text(
+        '#!/usr/bin/env python3\n'
+        'import sys\n'
+        f'assert sys.argv[1:] == ["find", "--json", "--dag", "--dependencies", '
+        f'"--working-dir", {str(tmp_path)!r}]\n'
+        f'print({json.dumps(units)!r})\n',
+        encoding='utf-8',
+    )
+    binary.chmod(0o755)
+
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT_PATH), str(tmp_path / 'prod/blue'),
+         '--working-dir', str(tmp_path), '--terragrunt-bin', str(binary)],
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == {
+        'path': 'prod/blue',
+        'deps': ['prod/api', 'prod/zone├──west'],
+    }
