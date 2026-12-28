@@ -83,7 +83,7 @@ repos:
   # Commit Message Hooks
   # ---------------------
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: fb3d172721d67324b2b85cce07abe9caa3cea492  # frozen: v4.20.1
+    rev: d404e5f8df91caf272f64aaa0330d88504f09d28  # frozen: v4.20.6
     hooks:
       - id: commitizen
         name: Git · Validate commit message
@@ -135,7 +135,7 @@ repos:
   # Docker Hooks
   # ---------------------
   - repo: https://github.com/hadolint/hadolint
-    rev: 362774a60f0f9bec4aabb7c6c367a7c40630ee00  # frozen: v2.16.1
+    rev: 705243a7125060530cad1a88f8b04c39934a8345  # frozen: v2.17.0
     hooks:
       - id: hadolint
         name: Docker · Linter
@@ -233,7 +233,7 @@ repos:
         exclude: (docs/operations/repo-blueprints/)
 
   - repo: https://github.com/antonbabenko/pre-commit-terraform
-    rev: dffa0ea7d094c199ffff7baa428deaf423d1a700  # frozen: v1.109.6
+    rev: 52c56ec8f239981bed34adb0ef9bfc07d80639df  # frozen: v1.110.0
     hooks:
       - id: terraform_fmt
         name: Terraform · Formatter
